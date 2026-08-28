@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    env:
+      LOOM_WASM_SOURCE_URL: https://github.com/${{ github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "26"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Verify tag matches package version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          test "${GITHUB_REF_NAME}" = "v${VERSION}"
+
+      - name: Repository policy and unit tests
+        run: make check unit
+
+      - name: Build and core release gate
+        run: LOOM_REQUIRE_IMAGE_DIGEST=1 LOOM_SANITIZERS=1 make build test package-test benchmark demo
+
+      - name: Install browser and bundler test tools
+        run: npm install --no-save --package-lock=false vite@8.2.1 playwright@1.62.1
+
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Packed-package Vite test
+        run: make vite
+
+      - name: Real browser tests
+        run: make browser
+
+      - name: Build release artifacts
+        run: make release-artifacts
+
+      - name: Attest release artifacts
+        uses: actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d
+        with:
+          subject-path: "release/*"
+
+      - name: Publish npm package with provenance
+        run: npm publish ./package --access public --provenance
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" release/* --verify-tag --generate-notes

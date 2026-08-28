@@ -1,0 +1,2 @@
+export const DEFAULT_MAX_INPUT_BYTES = 64 * 1024 * 1024;
+export const DEFAULT_TIMEOUT_MS = 120_000;

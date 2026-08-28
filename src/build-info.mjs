@@ -1,0 +1,15 @@
+export const buildInfo = Object.freeze({
+  version: "0.0.0-dev",
+  loomRepository: "https://github.com/ad-freiburg/loom.git",
+  loomCommit: "dev",
+  utilCommit: "dev",
+  cppgtfsCommit: "dev",
+  emscriptenVersion: "dev",
+  emscriptenImage: "dev",
+  emscriptenImageDigest: null,
+  threading: false,
+  ilp: false,
+  builtAt: "dev",
+  initialMemoryBytes: 67108864,
+  maximumMemoryBytes: 1073741824,
+});

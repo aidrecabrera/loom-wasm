@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>LOOM WASM Visual QA</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">LOOM · WebAssembly</div>
+        <h1>Visual QA & browser playground</h1>
+        <p id="summary">Loading verification manifest…</p>
+      </div>
+      <nav>
+        <a href="#playground">Playground</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#tests">Tests</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="playground" class="panel playground">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Live</div>
+            <h2>Generate in your browser</h2>
+          </div>
+          <div id="runtime" class="status neutral" role="status" aria-live="polite">Idle</div>
+        </div>
+
+        <div class="controls">
+          <label
+            >Sample
+            <select id="sample"></select>
+          </label>
+          <label
+            >Or upload GeoJSON
+            <input id="file" type="file" accept=".json,.geojson,application/json" />
+          </label>
+          <label
+            >LOOM optimizer
+            <select id="optimizer">
+              <option>comb-no-ilp</option>
+              <option>hillc</option>
+              <option>hillc-random</option>
+              <option>anneal</option>
+              <option>anneal-random</option>
+              <option>greedy</option>
+              <option>greedy-lookahead</option>
+              <option>null</option>
+              <option>exhaust</option>
+            </select>
+          </label>
+          <label
+            >Schematic base
+            <select id="base">
+              <option>octilinear</option>
+              <option>ortholinear</option>
+              <option>hexalinear</option>
+              <option>chulloctilinear</option>
+              <option>porthoradial</option>
+              <option>orthoradial</option>
+              <option>pseudoorthoradial</option>
+              <option>quadtree</option>
+              <option>octihanan</option>
+            </select>
+          </label>
+          <label
+            >Edge order
+            <select id="order">
+              <option>all</option>
+              <option>num-lines</option>
+              <option>length</option>
+              <option>adj-nd-deg</option>
+              <option>adj-nd-ldeg</option>
+              <option>growth-deg</option>
+              <option>growth-ldeg</option>
+            </select>
+          </label>
+          <label
+            >Grid size
+            <input id="grid" value="100%" />
+          </label>
+          <label
+            >Line width
+            <input id="lineWidth" type="number" value="20" min="0" step="1" />
+          </label>
+          <label
+            >Line spacing
+            <input id="lineSpacing" type="number" value="10" min="0" step="1" />
+          </label>
+          <label
+            >Outline width
+            <input id="outlineWidth" type="number" value="1" min="0" step="1" />
+          </label>
+        </div>
+
+        <div class="checks">
+          <label><input id="labels" type="checkbox" /> Labels</label>
+          <label><input id="direction" type="checkbox" /> Direction markers</label>
+          <label><input id="tight" type="checkbox" /> Tight stations</label>
+          <label><input id="noStations" type="checkbox" /> No stations</label>
+          <label><input id="nodeFronts" type="checkbox" /> Node fronts</label>
+        </div>
+
+        <details>
+          <summary>Advanced CLI arguments</summary>
+          <div class="advanced">
+            <label>topo extra args<input id="topoExtra" placeholder="--no-infer-restrs" /></label>
+            <label>loom extra args<input id="loomExtra" placeholder="--no-prune" /></label>
+            <label>octi extra args<input id="octiExtra" placeholder="--geo-pen 1" /></label>
+            <label
+              >transitmap extra args<input id="renderExtra" placeholder="--padding 30"
+            /></label>
+          </div>
+        </details>
+
+        <div class="actions">
+          <button id="generate" type="button">Generate SVG</button>
+          <a id="download" class="button secondary" hidden download="loom.svg">Save SVG</a>
+        </div>
+
+        <div id="liveOutput" class="live-output">
+          <div class="empty">Choose a sample and generate.</div>
+        </div>
+        <pre id="error" class="error" role="alert" hidden></pre>
+      </section>
+
+      <section id="gallery">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Pre-generated</div>
+            <h2>All verified visual variants</h2>
+          </div>
+        </div>
+        <div id="galleryRoot"></div>
+      </section>
+
+      <section id="tests" class="panel">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Verification</div>
+            <h2>Test matrix</h2>
+          </div>
+          <select id="testFilter">
+            <option value="ALL">All</option>
+            <option>PASS</option>
+            <option>SKIP</option>
+            <option>FAIL</option>
+          </select>
+        </div>
+        <div id="limits" class="limits"></div>
+        <div id="testTable" class="test-table"></div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>

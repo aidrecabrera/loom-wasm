@@ -1,0 +1,5 @@
+{
+  "maxSingleWasmBytes": 1572864,
+  "maxTotalWasmBytes": 5242880,
+  "maxFreiburgPipelineMs": 120000
+}

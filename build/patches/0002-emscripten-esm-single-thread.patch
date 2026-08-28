@@ -1,0 +1,66 @@
+diff --git a/src/loom/CMakeLists.txt b/src/loom/CMakeLists.txt
+index 46944ef..edcd647 100644
+--- a/src/loom/CMakeLists.txt
++++ b/src/loom/CMakeLists.txt
+@@ -22,5 +22,11 @@ configure_file (
+ add_executable(loom ${loom_main})
+ add_library(loom_dep ${loom_SRC})
+ 
+-target_link_libraries(loom_dep shared_dep dot_dep pb_util_graph pb_util pb_util_json pb_util_geo ${GLPK_LIBRARY} ${GUROBI_LIBRARY} ${COIN_LIBRARIES} -lpthread)
+-target_link_libraries(loom loom_dep shared_dep dot_dep pb_util_graph pb_util pb_util_json pb_util_geo ${GLPK_LIBRARY} ${GUROBI_LIBRARY} ${COIN_LIBRARIES} -lpthread)
++set(loom_thread_lib -lpthread)
++if(EMSCRIPTEN)
++  set(loom_thread_lib)
++  set_target_properties(loom PROPERTIES SUFFIX ".mjs")
++endif()
++
++target_link_libraries(loom_dep shared_dep dot_dep pb_util_graph pb_util pb_util_json pb_util_geo ${GLPK_LIBRARY} ${GUROBI_LIBRARY} ${COIN_LIBRARIES} ${loom_thread_lib})
++target_link_libraries(loom loom_dep shared_dep dot_dep pb_util_graph pb_util pb_util_json pb_util_geo ${GLPK_LIBRARY} ${GUROBI_LIBRARY} ${COIN_LIBRARIES} ${loom_thread_lib})
+diff --git a/src/octi/CMakeLists.txt b/src/octi/CMakeLists.txt
+index 3007abd..dc21b00 100644
+--- a/src/octi/CMakeLists.txt
++++ b/src/octi/CMakeLists.txt
+@@ -21,5 +21,11 @@ configure_file (
+ add_executable(octi ${octi_main})
+ add_library(octi_dep ${octi_SRC})
+ 
+-target_link_libraries(octi octi_dep shared_dep pb_util_geo pb_util_graph pb_util_json pb_util dot_dep ${GLPK_LIBRARY} ${GUROBI_LIBRARY} ${COIN_LIBRARIES} -lpthread)
+-target_link_libraries(octi_dep shared_dep pb_util_geo pb_util_graph pb_util_json pb_util dot_dep ${GLPK_LIBRARY} ${GUROBI_LIBRARY} ${COIN_LIBRARIES} -lpthread)
++set(octi_thread_lib -lpthread)
++if(EMSCRIPTEN)
++  set(octi_thread_lib)
++  set_target_properties(octi PROPERTIES SUFFIX ".mjs")
++endif()
++
++target_link_libraries(octi octi_dep shared_dep pb_util_geo pb_util_graph pb_util_json pb_util dot_dep ${GLPK_LIBRARY} ${GUROBI_LIBRARY} ${COIN_LIBRARIES} ${octi_thread_lib})
++target_link_libraries(octi_dep shared_dep pb_util_geo pb_util_graph pb_util_json pb_util dot_dep ${GLPK_LIBRARY} ${GUROBI_LIBRARY} ${COIN_LIBRARIES} ${octi_thread_lib})
+diff --git a/src/topo/CMakeLists.txt b/src/topo/CMakeLists.txt
+index ff4a18b..d8256c3 100644
+--- a/src/topo/CMakeLists.txt
++++ b/src/topo/CMakeLists.txt
+@@ -17,6 +17,10 @@ configure_file (
+ )
+ 
+ add_executable(topo ${topo_main})
++if(EMSCRIPTEN)
++  set_target_properties(topo PROPERTIES SUFFIX ".mjs")
++endif()
++
+ add_library(topo_dep ${topo_SRC})
+ 
+ target_link_libraries(topo_dep shared_dep dot_dep pb_util_geo pb_util_graph pb_util_json pb_util)
+diff --git a/src/transitmap/CMakeLists.txt b/src/transitmap/CMakeLists.txt
+index 5bb4363..7957312 100644
+--- a/src/transitmap/CMakeLists.txt
++++ b/src/transitmap/CMakeLists.txt
+@@ -17,6 +17,10 @@ configure_file (
+ )
+ 
+ add_executable(transitmap ${transitmap_main})
++if(EMSCRIPTEN)
++  set_target_properties(transitmap PROPERTIES SUFFIX ".mjs")
++endif()
++
+ add_library(transitmap_dep ${transitmap_SRC})
+ 
+ target_link_libraries(transitmap_dep shared_dep dot_dep pb_util_graph pb_util_geo pb_util_json pb_util_xml pb_util)

@@ -1,0 +1,40 @@
+name: Upstream compatibility
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  current-master:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set up Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "26"
+
+      - name: Resolve current LOOM master
+        id: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          SHA="$(git ls-remote https://github.com/ad-freiburg/loom.git refs/heads/master | awk '{print $1}')"
+          test -n "$SHA"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "LOOM master: $SHA"
+
+      - name: Build current LOOM with the port
+        env:
+          LOOM_COMMIT_OVERRIDE: ${{ steps.upstream.outputs.sha }}
+        run: ./build/compile.sh
+
+      - name: Run package tests against current LOOM
+        run: node test/aio.mjs && node test/package-consumer.mjs
